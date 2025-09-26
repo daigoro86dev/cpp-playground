@@ -12,13 +12,10 @@ void Playground::writeSnippetToFile() const
 {
     std::ofstream out(tempFile);
 
-    // Pre-include everything for convenience (not best practice, but useful for quick tests)
     out << "#include <bits/stdc++.h>\n";
     out << "using namespace std;\n";
-
-    // Insert snippet inside main()
     out << "int main() {\n";
-    out << "    " << snippetCode << "\n";
+    out << snippetCode << "\n"; // already contains newlines
     out << "    return 0;\n";
     out << "}\n";
 

@@ -1,34 +1,62 @@
 #include "Playground.hpp"
 #include <iostream>
+#include <string>
 
-int main(int argc, char *argv[])
+int main()
 {
-    // Expecting snippet as command-line argument
-    if (argc < 2)
+    std::cout << "=== C++ Playground REPL ===\n";
+    std::cout << "Type C++ code and press Enter.\n";
+    std::cout << "Commands:\n";
+    std::cout << "  :run   → Compile & execute current snippet\n";
+    std::cout << "  :clear → Clear snippet buffer\n";
+    std::cout << "  :exit  → Quit REPL\n\n";
+
+    std::string line;
+    std::string buffer;
+
+    while (true)
     {
-        std::cerr << "Usage: cpp-playground \"<snippet>\"\n";
-        return 1;
+        std::cout << "cpp> ";
+        std::getline(std::cin, line);
+
+        if (line == ":exit" || line == ":quit")
+        {
+            break;
+        }
+        else if (line == ":run")
+        {
+            if (buffer.empty())
+            {
+                std::cout << "[No code to run]\n";
+                continue;
+            }
+
+            Playground pg(buffer);
+            if (!pg.compile())
+            {
+                std::cerr << "Compilation failed.\n";
+            }
+            else
+            {
+                if (!pg.run())
+                {
+                    std::cerr << "Execution failed.\n";
+                }
+            }
+            buffer.clear(); // reset after execution
+        }
+        else if (line == ":clear")
+        {
+            buffer.clear();
+            std::cout << "[Buffer cleared]\n";
+        }
+        else
+        {
+            // Append input line to buffer
+            buffer += line + "\n";
+        }
     }
 
-    // The snippet is the second argument (argv[1])
-    std::string snippet = argv[1];
-
-    // Create Playground instance with the snippet
-    Playground pg(snippet);
-
-    // Step 1: Compile
-    if (!pg.compile())
-    {
-        std::cerr << "Compilation failed.\n";
-        return 1;
-    }
-
-    // Step 2: Run
-    if (!pg.run())
-    {
-        std::cerr << "Execution failed.\n";
-        return 1;
-    }
-
+    std::cout << "Goodbye!\n";
     return 0;
 }
