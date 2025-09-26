@@ -4,55 +4,60 @@
 
 int main()
 {
-    std::cout << "=== C++ Playground REPL ===\n";
-    std::cout << "Type C++ code and press Enter.\n";
+    std::cout << "=== C++ Playground REPL (Persistent) ===\n";
     std::cout << "Commands:\n";
-    std::cout << "  :run   → Compile & execute current snippet\n";
-    std::cout << "  :clear → Clear snippet buffer\n";
-    std::cout << "  :exit  → Quit REPL\n\n";
+    std::cout << "  :run          → Compile & run current snippet\n";
+    std::cout << "  :persist      → Add persistent code (outside main)\n";
+    std::cout << "  :addheader H  → Add header (e.g. vector)\n";
+    std::cout << "  :clear        → Clear current snippet buffer\n";
+    std::cout << "  :exit         → Quit\n\n";
 
-    std::string line;
-    std::string buffer;
+    Playground pg;
+    std::string line, buffer;
 
     while (true)
     {
         std::cout << "cpp> ";
-        std::getline(std::cin, line);
+        if (!std::getline(std::cin, line))
+            break;
 
         if (line == ":exit" || line == ":quit")
-        {
             break;
-        }
         else if (line == ":run")
         {
-            if (buffer.empty())
-            {
-                std::cout << "[No code to run]\n";
-                continue;
-            }
-
-            Playground pg(buffer);
+            pg.setSnippet(buffer);
             if (!pg.compile())
-            {
                 std::cerr << "Compilation failed.\n";
-            }
             else
-            {
-                if (!pg.run())
-                {
-                    std::cerr << "Execution failed.\n";
-                }
-            }
-            buffer.clear(); // reset after execution
+                pg.run();
+            buffer.clear();
         }
         else if (line == ":clear")
         {
             buffer.clear();
-            std::cout << "[Buffer cleared]\n";
+            std::cout << "[Snippet cleared]\n";
+        }
+        else if (line == ":persist")
+        {
+            std::cout << "Enter persistent code (end with a single \".\"):\n";
+            std::string code;
+            while (std::getline(std::cin, line) && line != ".")
+            {
+                code += line + "\n";
+            }
+            pg.addPersistent(code);
+        }
+        else if (line.rfind(":addheader", 0) == 0)
+        {
+            std::string header = line.substr(11);
+            if (!header.empty())
+            {
+                pg.addHeader(header);
+                std::cout << "[Added header <" << header << ">]\n";
+            }
         }
         else
         {
-            // Append input line to buffer
             buffer += line + "\n";
         }
     }

@@ -1,26 +1,30 @@
 #pragma once
 #include <string>
+#include <vector>
 
-// Playground class is responsible for:
-// 1. Wrapping a snippet in a small C++ program
-// 2. Compiling it with g++
-// 3. Running the compiled program
 class Playground
 {
 public:
-    // Constructor takes the snippet (the code the user wants to run)
-    explicit Playground(const std::string &snippet);
+    Playground();
 
-    // Compile the snippet into a binary (default output: "snippet.out")
+    // Add user snippet (inside main)
+    void setSnippet(const std::string &snippet);
+
+    // Add persistent code (functions, global vars)
+    void addPersistent(const std::string &code);
+
+    // Add header (kept across runs)
+    void addHeader(const std::string &header);
+
+    // Compile + Run session
     bool compile(const std::string &outputFile = "snippet.out");
-
-    // Run the previously compiled binary
     bool run(const std::string &outputFile = "snippet.out") const;
 
 private:
-    std::string snippetCode;              // stores the snippet passed by the user
-    std::string tempFile = "snippet.cpp"; // file to hold the snippet temporarily
+    std::string snippetCode;          // resets per :run
+    std::string persistentCode;       // kept across runs
+    std::vector<std::string> headers; // additional includes
+    std::string tempFile = "snippet.cpp";
 
-    // Writes snippetCode into a valid C++ program file
-    void writeSnippetToFile() const;
+    void writeSessionToFile() const;
 };
